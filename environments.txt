@@ -1,0 +1,3 @@
+
+/data/team/huchengwei/anaconda3
+/data/team/huchengwei/anaconda3/envs/ijepa

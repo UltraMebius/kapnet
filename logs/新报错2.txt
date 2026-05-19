@@ -1,0 +1,51 @@
+Epoch 1/300: 100%|█████████████████████████████████████████████| 17/17 [00:10<00:00,  1.58it/s, loss=7.2581, lr=0.000050, scale=99.95]
+Epoch 1 Done. Avg Loss: 8.0575
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/data/team/huchengwei/clip_finetune/train_distributed.py", line 194, in <module>
+[rank0]:     main()
+[rank0]:   File "/data/team/huchengwei/clip_finetune/train_distributed.py", line 188, in main
+[rank0]:     torch.save(model.module.state_dict(), "../checkpoints/clip_latest.pth")
+[rank0]:   File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/serialization.py", line 943, in save
+[rank0]:     with _open_zipfile_writer(f) as opened_zipfile:
+[rank0]:   File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/serialization.py", line 810, in _open_zipfile_writer
+[rank0]:     return container(name_or_buffer)
+[rank0]:   File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/serialization.py", line 781, in __init__
+[rank0]:     super().__init__(torch._C.PyTorchFileWriter(self.name, _compute_crc32))
+[rank0]: RuntimeError: Parent directory ../checkpoints does not exist.
+[rank0]:[W121 14:44:31.987880581 ProcessGroupNCCL.cpp:1496] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+W0121 14:44:33.394000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898274 closing signal SIGTERM
+W0121 14:44:33.395000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898275 closing signal SIGTERM
+W0121 14:44:33.395000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898276 closing signal SIGTERM
+W0121 14:44:33.396000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898277 closing signal SIGTERM
+W0121 14:44:33.397000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898278 closing signal SIGTERM
+W0121 14:44:33.397000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898279 closing signal SIGTERM
+W0121 14:44:33.398000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 2898280 closing signal SIGTERM
+E0121 14:44:36.681000 2898269 site-packages/torch/distributed/elastic/multiprocessing/api.py:869] failed (exitcode: 1) local_rank: 0 (pid: 2898273) of binary: /data/team/huchengwei/anaconda3/envs/ijepa/bin/python3.10
+Traceback (most recent call last):
+  File "/data/team/huchengwei/anaconda3/envs/ijepa/bin/torchrun", line 7, in <module>
+    sys.exit(main())
+  File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+  File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/distributed/run.py", line 918, in main
+    run(args)
+  File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/distributed/run.py", line 909, in run
+    elastic_launch(
+  File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 138, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+  File "/data/team/huchengwei/anaconda3/envs/ijepa/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 269, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+clip_finetune/train_distributed.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-01-21_14:44:33
+  host      : pod2-gpu02
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 2898273)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html

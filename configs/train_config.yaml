@@ -1,0 +1,67 @@
+# ==========================================
+# OcularImage I-JEPA Pre-training Configuration
+# ==========================================
+
+# --- 1. 环境与硬件设置 ---
+system:
+  device: "cuda"
+  seed: 42                # 固定随机种子以便复现
+  num_workers: 8          # 数据加载线程数
+  pin_memory: True
+
+# --- 2. 数据集参数 ---
+data:
+  root_dir: "/data/team/huchengwei/data/merged_images"
+  input_size: 224         # I-JEPA 默认分辨率 [cite: 290]
+  batch_size: 32          # 针对 16GB 显存调整，若显存溢出可降至 16
+  split_ratios: [0.6, 0.2, 0.2] # 训练/验证/测试比例
+
+# --- 3. 模型架构 (基于 ViT-Small/Custom 适配 16GB 显存) ---
+# 论文中使用 ViT-Huge ，但这里缩小规模以适应硬件
+model:
+  patch_size: 16          # Patch 大小 [cite: 130]
+  embed_dim: 384          # 嵌入维度 (ViT-Small 规格)，这也是论文中 Predictor 的固定宽度
+  depth: 12               # 编码器层数
+  num_heads: 6            # 注意力头数
+
+  predictor:
+    embed_dim: 384        # Predictor 输入维度 (与 Encoder 一致)
+    pred_dim: 384         # Predictor 内部维度
+    depth: 6              # Predictor 层数 (对于小模型论文推荐深度为 6)
+    num_heads: 4          # Predictor 注意力头数
+
+# --- 4. I-JEPA 核心掩码策略 (Masking Strategy) ---
+# 严格遵循论文 "Multi-block Masking" 策略 [cite: 11]
+masking:
+  num_targets: 4          # 目标块数量 (M=4) [cite: 136, 143]
+
+  # 目标块尺度范围 (0.15, 0.2) [cite: 143, 569]
+  # 必须足够大以包含语义信息
+  target_scale: [0.15, 0.2]
+
+  # 上下文块尺度范围 (0.85, 1.0) [cite: 147, 570]
+  # 必须足够大且空间分布广泛
+  context_scale: [0.85, 1.0]
+
+  aspect_ratio: [0.75, 1.5] # 宽高比范围 [cite: 143]
+
+# --- 5. 优化器与训练超参数 ---
+optimization:
+
+  epochs: 50             # 论文基准训练轮数 [cite: 215](先跑20轮看看效果）
+  optimizer: "adamw"      # [cite: 564]
+
+  # 学习率调度 (Linear Warmup + Cosine Decay)
+  lr: 1.0e-3              # 峰值学习率 [cite: 565]
+  min_lr: 1.0e-6          # 最小学习率 [cite: 565]
+  warmup_epochs: 15       # 预热轮数 [cite: 565]
+
+  # 权重衰减 (Weight Decay)
+  # 论文中从 0.04 线性增加到 0.4 [cite: 566]
+  weight_decay_start: 0.04
+  weight_decay_end: 0.4
+
+  # EMA (指数移动平均) 动量
+  # 从 0.996 线性增加到 1.0
+  ema_momentum_start: 0.996
+  ema_momentum_end: 1.0
